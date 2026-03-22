@@ -34,7 +34,11 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
   background: var(--bg);
@@ -43,7 +47,11 @@ body {
   font-weight: 400;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  cursor: none;
+}
+
+/* Custom cursor only on fine pointers (desktop / trackpad) — touch keeps native cursor */
+@media (pointer: fine) {
+  body { cursor: none; }
 }
 
 /* ── Scrollbar ── */
@@ -97,6 +105,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.0;
+  text-transform: none;
 }
 .mono {
   font-family: var(--font-mono);
@@ -267,4 +276,173 @@ body::after {
 .canvas-wrap {
   position: fixed; inset: 0; z-index: 1;
   pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile-only layout (max-width: 899px). No rules above this block apply to
+   desktop widths — desktop keeps original inline styles and layout.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Hamburger: hidden on desktop */
+.nav-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-burger-bar {
+  display: block;
+  width: 20px;
+  height: 2px;
+  margin-left: auto;
+  margin-right: auto;
+  background: var(--grey-1);
+  border-radius: 1px;
+  transition: transform 0.25s var(--ease-out-expo), opacity 0.2s;
+}
+
+/* Drawer only exists in DOM when open (mobile); hide if ever present on wide viewports */
+.nav-drawer {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .nav-burger {
+    display: flex;
+  }
+
+  .nav-links {
+    display: none !important;
+  }
+
+  .nav-drawer {
+    display: flex;
+    position: fixed;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 24px;
+    padding-left: max(1rem, 6%);
+    padding-right: max(1rem, 6%);
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+    background: rgba(8, 8, 16, 0.97);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    overflow-y: auto;
+  }
+
+  .nav-drawer-link {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--grey-1);
+    text-decoration: none;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-drawer .btn {
+    margin-top: 8px;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  /* Hero: breathing room under fixed nav; keep desktop “0 6%” feel via overrides */
+  #hero {
+    min-height: 100dvh;
+    padding-top: max(5rem, env(safe-area-inset-top, 0px)) !important;
+    padding-left: max(1rem, 6%) !important;
+    padding-right: max(1rem, 6%) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+
+  #hero .hero-stats-row {
+    flex-wrap: wrap !important;
+    gap: 1.25rem 1.75rem !important;
+    margin-top: 3rem !important;
+    padding-top: 1.5rem !important;
+  }
+
+  #about {
+    padding: 72px max(1rem, 6%) !important;
+  }
+
+  #about .about-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  #about .about-bio {
+    grid-row: auto !important;
+  }
+
+  #projects {
+    padding: 64px max(1rem, 6%) !important;
+  }
+
+  #projects .project-featured {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+    padding: 28px !important;
+  }
+
+  #projects .project-featured h3.display {
+    font-size: clamp(1.65rem, 6vw, 2.8rem) !important;
+  }
+
+  #projects .projects-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  #skills {
+    padding: 64px max(1rem, 6%) !important;
+  }
+
+  #skills .skills-groups {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  #contact {
+    padding: 64px max(1rem, 6%) 120px !important;
+  }
+
+  #contact .contact-layout {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  #contact .contact-form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  #contact .contact-footer {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  /* iOS: avoid zoom on input focus */
+  .input {
+    font-size: max(16px, 0.9rem) !important;
+  }
+
+  .btn {
+    touch-action: manipulation;
+  }
 }

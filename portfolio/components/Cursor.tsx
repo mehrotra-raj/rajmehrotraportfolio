@@ -1,12 +1,22 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null)
   const ring = useRef<HTMLDivElement>(null)
+  const [enabled, setEnabled] = useState(false)
   let rx = 0, ry = 0, cx = 0, cy = 0
 
   useEffect(() => {
+    const mq = window.matchMedia('(pointer: fine)')
+    const sync = () => setEnabled(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) return
     const onMove = (e: MouseEvent) => { cx = e.clientX; cy = e.clientY }
     window.addEventListener('mousemove', onMove)
 
@@ -24,8 +34,14 @@ export default function Cursor() {
     }
     tick()
 
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('mousemove', onMove) }
-  }, [])
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('mousemove', onMove)
+      targets.forEach(el => { el.removeEventListener('mouseenter', onEnter); el.removeEventListener('mouseleave', onLeave) })
+    }
+  }, [enabled])
+
+  if (!enabled) return null
 
   return (
     <>
