@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { CV_PDF_HREF } from "@/lib/cv";
 
 const SOCIALS = [
+  {
+    label: "CV",
+    handle: "PDF — opens in new tab",
+    href: CV_PDF_HREF,
+    color: "var(--accent-3)",
+  },
   {
     label: "GitHub",
     handle: "mehrotra-raj",
@@ -109,8 +116,16 @@ export default function Contact() {
               <a
                 key={s.label}
                 href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={
+                  s.href.startsWith("mailto:") || s.href.startsWith("tel:")
+                    ? undefined
+                    : "_blank"
+                }
+                rel={
+                  s.href.startsWith("mailto:") || s.href.startsWith("tel:")
+                    ? undefined
+                    : "noopener noreferrer"
+                }
                 className="glass reveal"
                 style={{
                   padding: "22px 28px",
